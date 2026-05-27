@@ -1,0 +1,123 @@
+{
+  "target": "/home/semy/github/woocommerce-email-audit-starter/examples/sample-wp-content",
+  "logs": "/home/semy/github/woocommerce-email-audit-starter/examples/sample-logs",
+  "finding_count": 12,
+  "email_surface": {
+    "admin new-order email": false,
+    "customer processing-order email": true,
+    "customer completed-order email": false,
+    "customer invoice email": true,
+    "booking/rescheduling email": true,
+    "appointment email": false
+  },
+  "findings": [
+    {
+      "rule": "smtp-auth-failure",
+      "severity": "high",
+      "path": "mail.log",
+      "line": 1,
+      "excerpt": "[2026-05-27 10:14:02] SMTP ERROR: Password command failed: 535 5.7.8 Authentication failed",
+      "impact": "SMTP authentication failure appears in logs.",
+      "fix": "Refresh SMTP credentials/API key and re-test provider connection."
+    },
+    {
+      "rule": "mail-blocked",
+      "severity": "high",
+      "path": "mail.log",
+      "line": 2,
+      "excerpt": "[2026-05-27 10:14:05] DMARC reject for customer-confirmation@example.com",
+      "impact": "Deliverability or provider rejection appears in logs.",
+      "fix": "Fix sender domain alignment, provider verification, or blocked recipient/domain rules."
+    },
+    {
+      "rule": "email-class-filter",
+      "severity": "high",
+      "path": "mu-plugins/email-overrides.php",
+      "line": 6,
+      "excerpt": "add_filter('woocommerce_email_classes', function ($emails) {",
+      "impact": "WooCommerce email class registration is being changed.",
+      "fix": "Check whether the code removes or replaces core/booking email classes. If toggles vanished, this is the first place to inspect."
+    },
+    {
+      "rule": "email-class-filter",
+      "severity": "high",
+      "path": "mu-plugins/email-overrides.php",
+      "line": 7,
+      "excerpt": "unset($emails['WC_Email_Customer_Invoice']);",
+      "impact": "WooCommerce email class registration is being changed.",
+      "fix": "Check whether the code removes or replaces core/booking email classes. If toggles vanished, this is the first place to inspect."
+    },
+    {
+      "rule": "email-disable-filter",
+      "severity": "high",
+      "path": "mu-plugins/email-overrides.php",
+      "line": 11,
+      "excerpt": "add_filter('woocommerce_email_enabled_customer_processing_order', '__return_false');",
+      "impact": "A WooCommerce email enablement filter may be disabling messages.",
+      "fix": "Remove stale disable filters or scope them only to the intended email type/status."
+    },
+    {
+      "rule": "php-fatal",
+      "severity": "high",
+      "path": "php.log",
+      "line": 1,
+      "excerpt": "[27-May-2026 10:15:04 UTC] PHP Fatal error: Uncaught Error: Class \"WC_Email_Booking_Confirmed\" not found",
+      "impact": "PHP fatal error may stop email generation.",
+      "fix": "Fix the fatal error before changing mail transport settings."
+    },
+    {
+      "rule": "mail-transport-customization",
+      "severity": "medium",
+      "path": "mu-plugins/email-overrides.php",
+      "line": 13,
+      "excerpt": "add_action('phpmailer_init', function ($phpmailer) {",
+      "impact": "Mail transport code/plugin customisation is present.",
+      "fix": "Confirm the SMTP/transactional provider accepts mail from the site and that SPF/DKIM/DMARC alignment is valid."
+    },
+    {
+      "rule": "mail-transport-customization",
+      "severity": "medium",
+      "path": "mu-plugins/email-overrides.php",
+      "line": 14,
+      "excerpt": "$phpmailer->Host = 'smtp.example.com';",
+      "impact": "Mail transport code/plugin customisation is present.",
+      "fix": "Confirm the SMTP/transactional provider accepts mail from the site and that SPF/DKIM/DMARC alignment is valid."
+    },
+    {
+      "rule": "booking-email-code",
+      "severity": "medium",
+      "path": "mu-plugins/email-overrides.php",
+      "line": 17,
+      "excerpt": "add_action('woocommerce_booking_confirmed', function ($booking_id) {",
+      "impact": "Booking or appointment email code is involved.",
+      "fix": "Trace booking status transitions and confirm the email trigger hooks still fire."
+    },
+    {
+      "rule": "booking-email-code",
+      "severity": "medium",
+      "path": "mu-plugins/email-overrides.php",
+      "line": 18,
+      "excerpt": "wp_mail('admin@example.com', 'Booking confirmed', 'Booking ' . $booking_id);",
+      "impact": "Booking or appointment email code is involved.",
+      "fix": "Trace booking status transitions and confirm the email trigger hooks still fire."
+    },
+    {
+      "rule": "mail-transport-customization",
+      "severity": "medium",
+      "path": "mu-plugins/email-overrides.php",
+      "line": 18,
+      "excerpt": "wp_mail('admin@example.com', 'Booking confirmed', 'Booking ' . $booking_id);",
+      "impact": "Mail transport code/plugin customisation is present.",
+      "fix": "Confirm the SMTP/transactional provider accepts mail from the site and that SPF/DKIM/DMARC alignment is valid."
+    },
+    {
+      "rule": "template-override",
+      "severity": "medium",
+      "path": "themes/storefront-child/woocommerce/emails/customer-processing-order.php",
+      "line": 1,
+      "excerpt": "path matches template-override: themes/storefront-child/woocommerce/emails/customer-processing-order.php",
+      "impact": "Theme or plugin WooCommerce email template override found.",
+      "fix": "Compare overrides with the installed WooCommerce version and refresh stale templates."
+    }
+  ]
+}
